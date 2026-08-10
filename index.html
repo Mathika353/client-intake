@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Client Intake</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%93%8B</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F7F7;
+    --card:#FFFFFF;
+    --ink:#1D2B2B;
+    --ink-soft:#5C6E6E;
+    --ink-faint:#93A3A3;
+    --rule:#DCE6E6;
+    --teal:#0E7C7B;
+    --teal-deep:#0A5E5D;
+    --teal-tint:#E1F2F1;
+    --amber:#C98A2E;
+    --amber-tint:#F7ECD8;
+    --red:#B5473F;
+    --red-tint:#F8E5E3;
+    --shadow: 0 1px 2px rgba(29,43,43,0.05), 0 14px 32px -16px rgba(29,43,43,0.22);
+    --disp: "Lexend", -apple-system, sans-serif;
+    --sans: "Inter", -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;min-height:100vh;-webkit-font-smoothing:antialiased;}
+  a{color:var(--teal-deep);}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:4px;}
+
+  .wrap{max-width:760px;margin:0 auto;padding:40px 20px 90px;}
+
+  header.top{margin-bottom:24px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-deep);margin:0 0 8px;font-weight:600;}
+  h1{font-family:var(--disp);font-weight:700;font-size:32px;margin:0 0 8px;color:var(--ink);letter-spacing:-0.01em;}
+  header.top p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:58ch;line-height:1.55;}
+
+  .mode-switch{display:flex;gap:0;margin:26px 0;border:1.5px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--card);}
+  .mode-btn{flex:1;padding:14px 16px;border:none;background:transparent;font-family:var(--disp);font-size:14px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:all .15s;}
+  .mode-btn.active{background:var(--teal);color:#fff;}
+  .mode-btn:not(.active):hover{background:var(--teal-tint);}
+
+  .banner{background:var(--amber-tint);border:1px solid var(--amber);color:var(--ink);padding:14px 16px;border-radius:10px;margin-bottom:20px;font-size:13px;line-height:1.6;display:none;}
+  .banner strong{display:block;margin-bottom:3px;font-family:var(--disp);font-size:14.5px;}
+  .banner code{background:rgba(0,0,0,0.06);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:11.5px;}
+
+  .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:28px 28px 24px;margin-bottom:20px;}
+  .card h2{font-family:var(--disp);font-size:17px;margin:0 0 18px;color:var(--ink);display:flex;align-items:center;gap:8px;}
+
+  .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field.span2{grid-column:1 / -1;}
+  .field label{font-size:12.5px;color:var(--ink-soft);font-weight:600;}
+  .field .hint{color:var(--ink-faint);font-weight:400;}
+
+  input[type=text],input[type=date],input[type=url],textarea,select{
+    font-family:var(--sans);font-size:14.5px;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--teal);background:#fff;}
+  textarea{resize:vertical;min-height:70px;font-family:inherit;}
+
+  .btn{font-family:var(--disp);font-size:14px;font-weight:600;border:none;border-radius:10px;padding:12px 22px;cursor:pointer;transition:opacity .15s,background .15s;}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:hover{background:var(--teal-deep);}
+  .btn-primary:disabled{opacity:.55;cursor:default;}
+  .form-actions{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:20px;padding-top:18px;border-top:1px solid var(--rule);}
+  .hint-line{font-size:12.5px;color:var(--ink-soft);}
+
+  .success-note{display:none;align-items:center;gap:8px;font-size:13px;color:var(--teal-deep);background:var(--teal-tint);border:1px solid var(--teal);border-radius:10px;padding:11px 16px;margin-top:14px;}
+  .error-note{display:none;font-size:13px;color:var(--red);background:var(--red-tint);border:1px solid var(--red);border-radius:10px;padding:11px 16px;margin-top:14px;}
+
+  /* --- client search (update mode) --- */
+  .client-search{position:relative;}
+  .client-results{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);max-height:240px;overflow-y:auto;z-index:5;display:none;}
+  .client-results.show{display:block;}
+  .client-result{padding:10px 14px;font-size:14px;cursor:pointer;}
+  .client-result:hover{background:var(--teal-tint);}
+
+  /* --- status + progress --- */
+  .status-row{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+  .status-pill{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:6px 14px;border-radius:20px;background:var(--teal-tint);color:var(--teal-deep);border:1px solid var(--teal);}
+  .progress-track{flex:1;height:8px;border-radius:4px;background:var(--rule);overflow:hidden;}
+  .progress-fill{height:100%;background:var(--teal);border-radius:4px;transition:width .3s ease;}
+  .progress-label{font-family:var(--mono);font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+
+  .stage-group{margin-bottom:18px;}
+  .stage-title{font-family:var(--disp);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--rule);}
+  .task-row{display:flex;align-items:flex-start;gap:10px;padding:7px 4px;border-radius:6px;}
+  .task-row:hover{background:var(--teal-tint);}
+  .task-row input[type=checkbox]{margin-top:3px;width:16px;height:16px;accent-color:var(--teal);cursor:pointer;flex-shrink:0;}
+  .task-row label{font-size:13.5px;cursor:pointer;line-height:1.4;}
+  .task-row .trigger{display:block;font-size:11.5px;color:var(--ink-faint);margin-top:1px;}
+  .task-row.done label{color:var(--ink-faint);text-decoration:line-through;}
+
+  .fully-signed{display:flex;align-items:center;gap:10px;background:var(--amber-tint);border:1.5px solid var(--amber);border-radius:10px;padding:14px 16px;margin-top:16px;}
+  .fully-signed input{width:18px;height:18px;accent-color:var(--amber);cursor:pointer;}
+  .fully-signed label{font-family:var(--disp);font-weight:600;font-size:13.5px;cursor:pointer;}
+
+  .loading-note{color:var(--ink-faint);font-size:13px;padding:20px 0;text-align:center;}
+
+  footer.note{margin-top:22px;text-align:center;font-size:12px;color:var(--ink-faint);}
+
+  @media (max-width:640px){
+    .field-grid{grid-template-columns:1fr;}
+    .card{padding:22px 18px 20px;}
+    h1{font-size:26px;}
+    .form-actions{flex-direction:column;align-items:stretch;}
+    .btn-primary{width:100%;}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="setupBanner" class="banner">
+    <strong>Not connected yet</strong>
+    Set <code>NOTION_API_KEY</code>, <code>NOTION_OPS_DASHBOARD_DB_ID</code>, and <code>NOTION_ONBOARDING_TASKS_DB_ID</code> as environment variables on this deploy, then redeploy.
+  </div>
+
+  <header class="top">
+    <p class="eyebrow">TD Coaching &middot; Client Onboarding</p>
+    <h1>Client Intake</h1>
+    <p>Log a newly signed client, or update an existing one's onboarding progress — access, dashboards, and the real task checklist, all in one place.</p>
+  </header>
+
+  <div class="mode-switch">
+    <button type="button" class="mode-btn active" data-mode="new">New Client Signed</button>
+    <button type="button" class="mode-btn" data-mode="update">Update Existing Client</button>
+  </div>
+
+  <!-- ===================== NEW CLIENT MODE ===================== -->
+  <form class="card" id="newClientForm" style="display:block;">
+    <h2>New Client Signed</h2>
+    <div class="field-grid">
+      <div class="field span2">
+        <label for="nc-name">Client name</label>
+        <input type="text" id="nc-name" required placeholder="e.g. Dr. Jane Smith">
+      </div>
+      <div class="field">
+        <label for="nc-csa">CSA Owner</label>
+        <input type="text" id="nc-csa" placeholder="Who owns this client">
+      </div>
+      <div class="field">
+        <label for="nc-date">Sign-up date</label>
+        <input type="date" id="nc-date">
+      </div>
+      <div class="field span2">
+        <label for="nc-website">Practice website <span class="hint">— optional</span></label>
+        <input type="text" id="nc-website" placeholder="www.example.com">
+      </div>
+    </div>
+    <div class="form-actions">
+      <span class="hint-line" id="ncStatusLine"></span>
+      <button type="submit" class="btn btn-primary" id="ncSubmitBtn">Create Client &amp; Checklist</button>
+    </div>
+    <div class="success-note" id="ncSuccessNote">Client created — all 26 onboarding tasks are now tracked.</div>
+    <div class="error-note" id="ncErrorNote"></div>
+  </form>
+
+  <!-- ===================== UPDATE CLIENT MODE ===================== -->
+  <div id="updateClientSection" style="display:none;">
+
+    <div class="card">
+      <h2>Find a client</h2>
+      <div class="client-search">
+        <input type="text" id="clientSearchInput" placeholder="Start typing a client name&hellip;" autocomplete="off">
+        <div class="client-results" id="clientResults"></div>
+      </div>
+    </div>
+
+    <div id="clientDetail" style="display:none;">
+
+      <div class="card">
+        <div class="status-row">
+          <span class="status-pill" id="statusPill">&hellip;</span>
+          <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          <span class="progress-label" id="progressLabel">0 / 26</span>
+        </div>
+        <div id="taskList"><div class="loading-note">Loading checklist&hellip;</div></div>
+
+        <div class="fully-signed">
+          <input type="checkbox" id="fullySignedCheckbox">
+          <label for="fullySignedCheckbox">Mark as Fully Signed Up (CSE has confirmed)</label>
+        </div>
+      </div>
+
+      <form class="card" id="updateLinksForm">
+        <h2>Dashboards &amp; access</h2>
+        <div class="field-grid">
+          <div class="field span2">
+            <label for="uc-kpi">KPI Dashboards</label>
+            <textarea id="uc-kpi" placeholder="Link(s) to KPI dashboard(s)"></textarea>
+          </div>
+          <div class="field span2">
+            <label for="uc-pcw">Pre-Coaching Workbook</label>
+            <input type="text" id="uc-pcw" placeholder="Link to workbook">
+          </div>
+          <div class="field span2">
+            <label for="uc-hyg">Hygiene Calendar</label>
+            <input type="text" id="uc-hyg" placeholder="Link to hygiene calendar">
+          </div>
+          <div class="field span2">
+            <label for="uc-cr">Call Review Reports</label>
+            <textarea id="uc-cr" placeholder="Link(s) to call review report(s)"></textarea>
+          </div>
+          <div class="field span2">
+            <label for="uc-monday">Monday Dashboard</label>
+            <input type="url" id="uc-monday" placeholder="https://thriving-dentist.monday.com/...">
+          </div>
+        </div>
+        <div class="form-actions">
+          <span class="hint-line" id="ucStatusLine"></span>
+          <button type="submit" class="btn btn-primary" id="ucSubmitBtn">Save Dashboard Links</button>
+        </div>
+        <div class="success-note" id="ucSuccessNote">Saved.</div>
+        <div class="error-note" id="ucErrorNote"></div>
+      </form>
+
+    </div>
+  </div>
+
+  <footer class="note">Shared across the team &middot; client list and checklist are always live from Notion</footer>
+</div>
+
+<script>
+(function(){
+
+  var state = { mode: "new", clients: [], selectedClient: null, tasks: [] };
+
+  function $(id){ return document.getElementById(id); }
+
+  // ---------- mode switching ----------
+  function setMode(mode){
+    state.mode = mode;
+    document.querySelectorAll(".mode-btn").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-mode") === mode);
+    });
+    $("newClientForm").style.display = mode === "new" ? "block" : "none";
+    $("updateClientSection").style.display = mode === "update" ? "block" : "none";
+    if(mode === "update" && state.clients.length === 0){
+      fetchClients();
+    }
+  }
+
+  document.querySelectorAll(".mode-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){ setMode(btn.getAttribute("data-mode")); });
+  });
+
+  // ---------- new client mode ----------
+  $("newClientForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    var name = $("nc-name").value.trim();
+    if(!name){
+      $("ncStatusLine").textContent = "Client name is required.";
+      return;
+    }
+
+    var btn = $("ncSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "Creating\u2026";
+    $("ncErrorNote").style.display = "none";
+    $("ncSuccessNote").style.display = "none";
+
+    try{
+      var resp = await fetch("/api/intake-submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create",
+          name: name,
+          csaOwner: $("nc-csa").value.trim(),
+          signDate: $("nc-date").value,
+          website: $("nc-website").value.trim()
+        })
+      });
+      var result = await resp.json();
+
+      if(!resp.ok || result.error){
+        $("ncErrorNote").textContent = "Couldn't create that client: " + (result.error || "unknown error");
+        $("ncErrorNote").style.display = "block";
+      } else {
+        $("ncSuccessNote").style.display = "flex";
+        $("newClientForm").reset();
+        state.clients = []; // force a refresh next time update mode is opened
+      }
+    }catch(err){
+      $("ncErrorNote").textContent = "Network error \u2014 nothing was saved. Try again.";
+      $("ncErrorNote").style.display = "block";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Create Client & Checklist";
+  });
+
+  // ---------- update client mode: search ----------
+  async function fetchClients(){
+    try{
+      var resp = await fetch("/api/intake-data?action=clients");
+      var data = await resp.json();
+      if(data.configured === false){
+        $("setupBanner").style.display = "block";
+        return;
+      }
+      state.clients = data.clients || [];
+    }catch(e){
+      console.error("Failed to load clients", e);
+    }
+  }
+
+  $("clientSearchInput").addEventListener("input", function(){
+    var q = this.value.trim().toLowerCase();
+    var box = $("clientResults");
+    if(!q){ box.classList.remove("show"); return; }
+    var matches = state.clients.filter(function(c){ return c.name.toLowerCase().indexOf(q) !== -1; }).slice(0, 10);
+    if(matches.length === 0){
+      box.innerHTML = '<div class="client-result" style="color:var(--ink-faint);">No matches</div>';
+    } else {
+      box.innerHTML = matches.map(function(c){
+        return '<div class="client-result" data-id="'+c.id+'" data-name="'+c.name.replace(/"/g,"&quot;")+'">'+c.name+'</div>';
+      }).join("");
+    }
+    box.classList.add("show");
+  });
+
+  $("clientResults").addEventListener("click", function(e){
+    var row = e.target.closest(".client-result[data-id]");
+    if(!row) return;
+    $("clientSearchInput").value = row.getAttribute("data-name");
+    $("clientResults").classList.remove("show");
+    selectClient(row.getAttribute("data-id"), row.getAttribute("data-name"));
+  });
+
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".client-search")) $("clientResults").classList.remove("show");
+  });
+
+  // ---------- update client mode: load a client's checklist ----------
+  var STAGE_ORDER = ["Signed","Onboarding In Progress","LogMeIn Step","PMS Access","Initial Meetings Scheduled"];
+
+  async function selectClient(id, name){
+    state.selectedClient = { id: id, name: name };
+    $("clientDetail").style.display = "block";
+    $("taskList").innerHTML = '<div class="loading-note">Loading checklist&hellip;</div>';
+    $("uc-kpi").value = ""; $("uc-pcw").value = ""; $("uc-hyg").value = "";
+    $("uc-cr").value = ""; $("uc-monday").value = "";
+
+    try{
+      var resp = await fetch("/api/intake-data?action=tasks&clientId=" + encodeURIComponent(id));
+      var data = await resp.json();
+      state.tasks = data.tasks || [];
+      renderTasks();
+    }catch(e){
+      $("taskList").innerHTML = '<div class="loading-note">Couldn\u2019t load this client\u2019s checklist.</div>';
+    }
+  }
+
+  function renderTasks(){
+    var byStage = {};
+    STAGE_ORDER.forEach(function(s){ byStage[s] = []; });
+
+    // reconstruct stage grouping the same way the backend does, using order thresholds
+    state.tasks.forEach(function(t){
+      var stage;
+      if(t.order <= 6) stage = "Signed";
+      else if(t.order <= 12) stage = "Onboarding In Progress";
+      else if(t.order === 13) stage = "LogMeIn Step";
+      else if(t.order === 14) stage = "PMS Access";
+      else stage = "Initial Meetings Scheduled";
+      byStage[stage].push(t);
+    });
+
+    var html = "";
+    STAGE_ORDER.forEach(function(stage){
+      var items = byStage[stage];
+      if(items.length === 0) return;
+      html += '<div class="stage-group"><p class="stage-title">'+stage+'</p>';
+      items.forEach(function(t){
+        html += '<div class="task-row'+(t.done?' done':'')+'">'+
+          '<input type="checkbox" id="task-'+t.id+'" data-id="'+t.id+'" '+(t.done?'checked':'')+'>'+
+          '<label for="task-'+t.id+'">'+t.task+'<span class="trigger">'+t.trigger+'</span></label>'+
+        '</div>';
+      });
+      html += '</div>';
+    });
+    $("taskList").innerHTML = html || '<div class="loading-note">No tasks found for this client yet.</div>';
+
+    updateProgress();
+
+    document.querySelectorAll('#taskList input[type=checkbox]').forEach(function(cb){
+      cb.addEventListener("change", async function(){
+        var taskId = this.getAttribute("data-id");
+        var done = this.checked;
+        this.closest(".task-row").classList.toggle("done", done);
+        var t = state.tasks.find(function(x){ return x.id === taskId; });
+        if(t) t.done = done;
+        updateProgress();
+        try{
+          await fetch("/api/intake-submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "toggleTask", taskId: taskId, done: done })
+          });
+        }catch(e){
+          console.error("Failed to save task toggle", e);
+        }
+      });
+    });
+  }
+
+  function updateProgress(){
+    var doneCount = state.tasks.filter(function(t){ return t.done; }).length;
+    var total = state.tasks.length || 26;
+    $("progressFill").style.width = Math.round((doneCount/total)*100) + "%";
+    $("progressLabel").textContent = doneCount + " / " + total;
+
+    var status;
+    if(doneCount >= 16) status = "Initial Meetings Scheduled";
+    else if(doneCount >= 14) status = "PMS Access";
+    else if(doneCount >= 13) status = "LogMeIn Step";
+    else if(doneCount >= 7) status = "Onboarding In Progress";
+    else status = "Signed";
+    $("statusPill").textContent = status;
+  }
+
+  $("fullySignedCheckbox").addEventListener("change", async function(){
+    if(!state.selectedClient) return;
+    try{
+      await fetch("/api/intake-submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "updateClient", clientId: state.selectedClient.id, fullySignedUp: this.checked })
+      });
+      if(this.checked) $("statusPill").textContent = "Fully Signed Up";
+    }catch(e){
+      console.error("Failed to save Fully Signed Up", e);
+    }
+  });
+
+  // ---------- update client mode: dashboard links ----------
+  $("updateLinksForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    if(!state.selectedClient){
+      $("ucStatusLine").textContent = "Pick a client first.";
+      return;
+    }
+
+    var btn = $("ucSubmitBtn");
+    btn.disabled = true;
+    btn.textContent = "Saving\u2026";
+    $("ucErrorNote").style.display = "none";
+    $("ucSuccessNote").style.display = "none";
+
+    try{
+      var resp = await fetch("/api/intake-submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "updateClient",
+          clientId: state.selectedClient.id,
+          kpiDashboards: $("uc-kpi").value.trim(),
+          preCoachingWorkbook: $("uc-pcw").value.trim(),
+          hygieneCalendar: $("uc-hyg").value.trim(),
+          callReviewReports: $("uc-cr").value.trim(),
+          mondayDashboard: $("uc-monday").value.trim()
+        })
+      });
+      var result = await resp.json();
+
+      if(!resp.ok || result.error){
+        $("ucErrorNote").textContent = "Couldn't save: " + (result.error || "unknown error");
+        $("ucErrorNote").style.display = "block";
+      } else {
+        $("ucSuccessNote").style.display = "flex";
+      }
+    }catch(err){
+      $("ucErrorNote").textContent = "Network error \u2014 nothing was saved. Try again.";
+      $("ucErrorNote").style.display = "block";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Save Dashboard Links";
+  });
+
+  // init
+  var today = new Date();
+  $("nc-date").value = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+
+})();
+</script>
+</body>
+</html>
